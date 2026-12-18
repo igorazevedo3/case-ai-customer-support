@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Configuração compartilhada pelas duas versões do agente (alto e baixo nível).
 
 Fica num arquivo só para garantir que `agent_high.py` e `agent_graph.py`

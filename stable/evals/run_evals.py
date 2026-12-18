@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Evals do Estável: MESMO dataset e avaliadores do Beta, outro alvo.
 
 Uso:  uv run python -m stable.evals.run_evals     (backend memory; custa centavos)

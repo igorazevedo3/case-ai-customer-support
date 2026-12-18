@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """API HTTP do agente (FastAPI).
 
 Rodar:  uv run uvicorn stable.api.main:app --reload

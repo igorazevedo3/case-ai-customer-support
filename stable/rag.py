@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """RAG do Estável: mesma ingestão do Beta, vector store intercambiável.
 
 Qualquer `VectorStore` do LangChain serve (InMemoryVectorStore, PGVector...),

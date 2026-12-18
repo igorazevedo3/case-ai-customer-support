@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 # Imagem da API do Estável.
 #   docker build -t lojinha-suporte .
 #   docker compose up        (sobe Postgres + API; ver docker-compose.yml)

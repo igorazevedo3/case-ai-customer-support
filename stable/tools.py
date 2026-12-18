@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Tools do Estável, criadas por FÁBRICA (injeção de dependência).
 
 No Beta, as tools importavam o banco direto. Aqui elas recebem o `Store` e o

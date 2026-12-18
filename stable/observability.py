@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Observabilidade: tokens, custo e latência por turno de conversa.
 
 Por que medir custo por conversa: em produção, a pergunta não é "quanto custa

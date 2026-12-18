@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Tools: as "mãos" do agente.
 
 CONCEITO-CHAVE: o LLM não executa código. Ele só "pede" para chamar uma tool,

@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Ponto de entrada do LangGraph Studio (ver langgraph.json).
 
 Backend em memória e sem checkpointer: o servidor do Studio injeta a própria

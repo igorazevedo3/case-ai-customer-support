@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Guardrails determinísticos de entrada.
 
 DEFESA EM CAMADAS: nenhuma camada é perfeita, então empilhamos várias.

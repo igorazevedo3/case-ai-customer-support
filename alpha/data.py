@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Dados fictícios da Lojinha Pixel.
 
 No mundo real isso seria um banco de dados (pedidos) e uma base de

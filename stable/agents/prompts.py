@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Prompts do Estável: um por papel.
 
 Vantagem do multi-agente: cada prompt é curto e focado. Um prompt único

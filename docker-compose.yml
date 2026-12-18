@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 # Sobe o Estável completo: Postgres (com pgvector) + API.
 #   docker compose up --build
 #   Chat: http://localhost:8000   ·   Swagger: http://localhost:8000/docs

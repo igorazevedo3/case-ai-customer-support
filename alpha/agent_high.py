@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Versão ALTO NÍVEL: o agente inteiro em uma chamada de `create_agent`.
 
 `create_agent` (LangChain v1) monta por baixo um grafo LangGraph com o

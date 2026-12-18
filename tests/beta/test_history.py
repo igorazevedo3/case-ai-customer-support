@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Gestão de contexto: o que vai para o LLM é limitado e sempre válido."""
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage

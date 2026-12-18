@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Banco SQLite da loja: pedidos e tickets.
 
 Por que SQLite: vem embutido no Python (zero dependência) e é um banco real

@@ -1,3 +1,6 @@
+# Case de estudo "case-ai-customer-support" — idealizado por Igor (github.com/igorazevedo3),
+# desenvolvido com apoio de IA (Claude Code). Projeto educacional; dados e loja são fictícios.
+
 """Monta o "runtime": store + vector store + checkpointer + grafo, por backend.
 
 É o único lugar que sabe qual infraestrutura está em uso. API, evals e
