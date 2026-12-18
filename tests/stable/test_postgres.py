@@ -1,0 +1,68 @@
+"""Testes de integração com Postgres + pgvector de verdade.
+
+Rodam no CI (GitHub Actions sobe um Postgres como serviço). Localmente são
+pulados, a menos que exista um banco:
+    STABLE_PG_TESTS=1 DATABASE_URL=postgresql://... uv run pytest tests/stable/test_postgres.py
+"""
+
+import os
+import uuid
+
+import pytest
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.messages import AIMessage
+from langgraph.types import Command
+
+from stable.config import EMBEDDING_DIM
+from stable.runtime import postgres_runtime
+
+from .conftest import FakeAgent, FakeTriage, tool_call
+
+pytestmark = pytest.mark.skipif(
+    os.getenv("STABLE_PG_TESTS") != "1", reason="defina STABLE_PG_TESTS=1 e DATABASE_URL"
+)
+
+# Mesma dimensão do modelo real, porque a coluna vector do pgvector tem tamanho fixo.
+EMB = DeterministicFakeEmbedding(size=EMBEDDING_DIM)
+
+
+def _runtime(intent="pedido", **agents):
+    defaults = {n: FakeAgent() for n in ("pedidos", "politicas", "reclamacoes")}
+    return postgres_runtime(embeddings=EMB, router_model=FakeTriage(intent), agent_models={**defaults, **agents})
+
+
+def test_store_setup_idempotente_e_tipos():
+    with _runtime() as rt:
+        rt.store.setup()  # 2ª vez: não pode falhar nem duplicar
+        pedido = rt.store.get_pedido("1002")
+        assert pedido["cliente"] == "Bruno Lima"
+        assert pedido["itens"] == ["Teclado Mecânico K7", "Mouse Gamer M3"]
+        assert pedido["valor"] == 589.80 and pedido["previsao_entrega"] == "2026-12-20"
+        assert rt.store.get_pedido("1003")["previsao_entrega"] is None
+        assert rt.store.get_pedido("9999") is None
+
+
+def test_pgvector_indexa_e_busca_com_metadados():
+    with _runtime() as rt:
+        docs = rt.vectorstore.similarity_search("reembolso pix", k=3)
+        assert len(docs) == 3
+        assert all("fonte" in d.metadata for d in docs)
+
+
+def test_aprovacao_sobrevive_a_reinicio_do_servico():
+    """O checkpoint fica no Postgres: pausa num processo, retoma em outro."""
+    thread = {"configurable": {"thread_id": f"pg-{uuid.uuid4()}"}}
+    pedido_call = tool_call("abrir_ticket", {"pedido_id": "1004", "motivo": "atraso pg"})
+
+    with _runtime("reclamacao", reclamacoes=FakeAgent(pedido_call)) as rt:
+        antes = len(rt.store.listar_tickets())
+        rt.graph.invoke({"messages": [{"role": "user", "content": "1004 atrasou"}]}, thread)
+        assert rt.graph.get_state(thread).interrupts
+
+    # "Reinício": runtime novo, pool novo, grafo novo. Só o banco é o mesmo.
+    with _runtime("reclamacao", reclamacoes=FakeAgent(AIMessage("Ticket aberto."))) as rt:
+        assert rt.graph.get_state(thread).interrupts, "a pausa deveria estar salva no Postgres"
+        out = rt.graph.invoke(Command(resume={"decisao": "aprovar"}), thread)
+        assert out["messages"][-1].content == "Ticket aberto."
+        tickets = rt.store.listar_tickets()
+        assert len(tickets) == antes + 1 and tickets[-1]["motivo"] == "atraso pg"
