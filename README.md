@@ -6,7 +6,7 @@ um agente de **suporte ao cliente** da loja fictícia **Lojinha Pixel** (e-comme
 | Versão | Pasta | Objetivo | Conceitos |
 |---|---|---|---|
 | **Alfa** | `alpha/` | 80/20 de um agente | LLM, tools, loop ReAct, state, memória curta, tracing |
-| **Beta** | `beta/` (futuro) | Agente que o mercado pede | RAG, human-in-the-loop, memória persistente, structured output, evals |
+| **Beta** | `beta/` | Agente que o mercado pede | RAG, human-in-the-loop, memória persistente, structured output, evals |
 | **Estável** | `stable/` (futuro) | Arquitetura de empresa | Multi-agente/roteador, guardrails, API, deploy, monitoramento, custo |
 
 As versões ficam lado a lado (não em branches) para você comparar o que muda entre elas.
@@ -23,10 +23,13 @@ cp .env.example .env         # depois preencha as chaves no .env
 ```bash
 uv run python -m alpha.chat           # chat no terminal (alto nível)
 uv run python -m alpha.chat --graph   # chat no terminal (baixo nível)
+uv run python -m beta.chat            # Beta: RAG, aprovação humana, memória persistente
 uv run langgraph dev                  # LangGraph Studio (visual) no navegador
+./scripts/verify.sh                   # gate: compila + testes (sem custo)
+uv run python -m beta.evals.run_evals # evals no LangSmith (centavos)
 ```
 
-Detalhes e roteiro de estudo do Alfa: [`alpha/README.md`](alpha/README.md).
+Roteiros de estudo: [`alpha/README.md`](alpha/README.md) · [`beta/README.md`](beta/README.md).
 
 ## Stack
 
