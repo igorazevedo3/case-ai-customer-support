@@ -17,7 +17,7 @@ load_dotenv()
 
 # Formato "provedor:modelo". O init_chat_model usa o prefixo para saber
 # qual integração carregar (aqui, langchain-openai).
-MODEL = os.getenv("OPENAI_MODEL", "openai:gpt-5-mini")
+MODEL = os.getenv("OPENAI_MODEL", "openai:gpt-6-luna")
 
 # O system prompt é o "contrato de comportamento" do agente.
 # Repare que ele diz QUANDO usar cada tool — o modelo decide sozinho

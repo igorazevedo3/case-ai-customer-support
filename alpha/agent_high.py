@@ -30,7 +30,7 @@ def build_agent(checkpointer=None):
       já injeta a persistência dele.
     """
     return create_agent(
-        model=MODEL,  # string "openai:gpt-5-mini" -> o LangChain resolve o provedor
+        model=MODEL,  # string "openai:gpt-6-luna" -> o LangChain resolve o provedor
         tools=TOOLS,
         system_prompt=SYSTEM_PROMPT,
         checkpointer=checkpointer,
