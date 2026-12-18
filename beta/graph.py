@@ -98,18 +98,39 @@ def build_graph(checkpointer=None, triage_model=None, agent_model=None):
         vez, `interrupt()` retorna o valor enviado no resume.
         """
         ai_msg = state["messages"][-1]
-        decisao = interrupt(
+        resposta = interrupt(
             {
-                "pergunta": "Aprovar a(s) ação(ões) abaixo?",
+                "pergunta": "Aprovar, editar ou rejeitar a(s) ação(ões) abaixo?",
                 "acoes": [{"tool": c["name"], "args": c["args"]} for c in ai_msg.tool_calls],
+                "formato_resposta": {
+                    "decisao": "aprovar | editar | rejeitar",
+                    "args": "(só para editar) campos a alterar, ex.: {'motivo': '...'}",
+                    "motivo": "(só para rejeitar) por que foi rejeitado",
+                },
             }
         )
-        if decisao.get("aprovado"):
+        decisao = resposta.get("decisao")
+
+        if decisao == "aprovar":
             return Command(goto="tools")
 
-        # Rejeitado: o LLM precisa de uma ToolMessage para CADA tool_call
-        # (exigência da API), então respondemos todas com a rejeição.
-        motivo = decisao.get("motivo") or "sem motivo informado"
+        if decisao == "editar":
+            # O humano corrige os argumentos ANTES de executar. Substituímos a
+            # AIMessage original por uma cópia com os args editados: o reducer
+            # de mensagens troca pelo MESMO id (em vez de anexar uma nova).
+            novos_args = resposta.get("args") or {}
+            tool_calls = [
+                {**c, "args": {**c["args"], **novos_args}} if c["name"] in SENSITIVE_TOOLS else c
+                for c in ai_msg.tool_calls
+            ]
+            editada = ai_msg.model_copy(update={"tool_calls": tool_calls})
+            return Command(goto="tools", update={"messages": [editada]})
+
+        # Rejeitado (ou decisão desconhecida: na dúvida, NÃO executa — "fail closed").
+        # O LLM precisa de uma ToolMessage para CADA tool_call (exigência da API).
+        motivo = resposta.get("motivo") or (
+            "sem motivo informado" if decisao == "rejeitar" else f"decisão inválida: {decisao!r}"
+        )
         rejeicoes = [
             ToolMessage(
                 content=f"Ação rejeitada pelo atendente humano: {motivo}",

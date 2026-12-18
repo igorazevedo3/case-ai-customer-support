@@ -56,7 +56,7 @@ def test_ticket_pausa_para_aprovacao_e_executa_se_aprovado():
     assert state.interrupts, "deveria pausar antes de abrir o ticket"
     assert db.listar_tickets() == []  # nada executado ainda
 
-    out = graph.invoke(Command(resume={"aprovado": True}), CFG)
+    out = graph.invoke(Command(resume={"decisao": "aprovar"}), CFG)
     assert len(db.listar_tickets()) == 1
     assert out["messages"][-1].content == "Ticket aberto."
 
@@ -68,9 +68,42 @@ def test_ticket_rejeitado_nao_executa_e_informa_agente():
         AIMessage("Entendido, não abri o chamado."),
     )
     graph.invoke(_user("meu pedido 1004 atrasou"), CFG)
-    graph.invoke(Command(resume={"aprovado": False, "motivo": "já resolvido"}), CFG)
+    graph.invoke(Command(resume={"decisao": "rejeitar", "motivo": "já resolvido"}), CFG)
 
     assert db.listar_tickets() == []
     ultima_entrada_do_agente = agent.chamadas[-1][-1]
     assert ultima_entrada_do_agente.type == "tool"
     assert "rejeitada" in ultima_entrada_do_agente.content
+
+
+def test_ticket_editado_executa_com_args_corrigidos():
+    graph, _ = _graph(
+        "reclamacao",
+        tool_call("abrir_ticket", {"pedido_id": "1004", "motivo": "atraso"}),
+        AIMessage("Ticket aberto."),
+    )
+    graph.invoke(_user("meu pedido 1004 atrasou"), CFG)
+    graph.invoke(Command(resume={"decisao": "editar", "args": {"motivo": "atraso > 7 dias, prioridade alta"}}), CFG)
+
+    tickets = db.listar_tickets()
+    assert len(tickets) == 1
+    assert tickets[0]["motivo"] == "atraso > 7 dias, prioridade alta"
+    assert tickets[0]["pedido_id"] == "1004"  # campo não editado é mantido
+    # A AIMessage no histórico foi SUBSTITUÍDA (mesmo id), não duplicada:
+    pedidos_de_tool = [m for m in graph.get_state(CFG).values["messages"] if getattr(m, "tool_calls", None)]
+    assert len(pedidos_de_tool) == 1
+    assert pedidos_de_tool[0].tool_calls[0]["args"]["motivo"] == "atraso > 7 dias, prioridade alta"
+
+
+def test_decisao_invalida_nao_executa():
+    """Fail closed: resposta malformada no resume equivale a rejeitar."""
+    graph, agent = _graph(
+        "reclamacao",
+        tool_call("abrir_ticket", {"pedido_id": "1004", "motivo": "atraso"}),
+        AIMessage("Não abri o chamado."),
+    )
+    graph.invoke(_user("meu pedido 1004 atrasou"), CFG)
+    graph.invoke(Command(resume={"aprovado": True}), CFG)  # formato antigo/errado
+
+    assert db.listar_tickets() == []
+    assert "decisão inválida" in agent.chamadas[-1][-1].content

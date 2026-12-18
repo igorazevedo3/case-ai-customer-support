@@ -85,12 +85,23 @@ def _handle_interrupt(graph, cfg):
     if not state.interrupts:
         return None
     pedido = state.interrupts[0].value
-    print(f"\n  ⏸  APROVAÇÃO NECESSÁRIA (papel: atendente humano)")
+    print("\n  ⏸  APROVAÇÃO NECESSÁRIA (papel: atendente humano)")
     for acao in pedido["acoes"]:
         print(f"     {acao['tool']}({acao['args']})")
-    aprovado = input("     Aprovar? [s/n]: ").strip().lower() == "s"
-    motivo = "" if aprovado else input("     Motivo da rejeição: ").strip()
-    return Command(resume={"aprovado": aprovado, "motivo": motivo})
+    escolha = input("     [a]provar, [e]ditar ou [r]ejeitar? ").strip().lower()[:1]
+
+    if escolha == "a":
+        return Command(resume={"decisao": "aprovar"})
+    if escolha == "e":
+        # Edita campo a campo; Enter mantém o valor sugerido pelo agente.
+        novos_args = {}
+        for nome, valor in pedido["acoes"][0]["args"].items():
+            novo = input(f"     {nome} [{valor}]: ").strip()
+            if novo:
+                novos_args[nome] = novo
+        return Command(resume={"decisao": "editar", "args": novos_args})
+    motivo = input("     Motivo da rejeição: ").strip()
+    return Command(resume={"decisao": "rejeitar", "motivo": motivo})
 
 
 if __name__ == "__main__":
