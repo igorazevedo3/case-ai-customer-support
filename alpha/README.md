@@ -1,5 +1,9 @@
 # Alfa — o 80/20 de um agente
 
+> **Case de estudo** idealizado e conduzido por [Igor](https://github.com/igorazevedo3), com código desenvolvido
+> com apoio de IA (Claude Code). Projeto educacional: a Lojinha Pixel, seus pedidos e políticas são fictícios.
+> Visão geral em inglês no [README principal](../README.md).
+
 ## Mapa dos arquivos (leia nesta ordem)
 
 1. `data.py` — dados fictícios (pedidos, FAQ). Nada de IA aqui.

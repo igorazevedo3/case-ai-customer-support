@@ -1,5 +1,9 @@
 # Beta — o agente que o mercado pede
 
+> **Case de estudo** idealizado e conduzido por [Igor](https://github.com/igorazevedo3), com código desenvolvido
+> com apoio de IA (Claude Code). Projeto educacional: a Lojinha Pixel, seus pedidos e políticas são fictícios.
+> Visão geral em inglês no [README principal](../README.md).
+
 Mesmo agente de suporte do Alfa, agora com as peças que separam um protótipo
 de algo confiável: **triagem/guardrail, RAG, aprovação humana, memória
 persistente, testes e evals**.
