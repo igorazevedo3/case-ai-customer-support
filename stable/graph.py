@@ -38,7 +38,10 @@ from stable.guardrails import looks_like_injection, mask_pii
 SPECIALISTS = {
     "pedidos": (PEDIDOS_PROMPT, ["consultar_pedido"]),
     "politicas": (POLITICAS_PROMPT, ["buscar_politicas"]),
-    "reclamacoes": (RECLAMACOES_PROMPT, ["consultar_pedido", "abrir_ticket"]),
+    # Reclamações também consultam políticas: o router às vezes classifica dúvidas
+    # como "posso trocar com defeito?" como reclamação. Sem essa tool, o especialista
+    # não conseguia responder (regressão detectada pelos evals vs. o Beta).
+    "reclamacoes": (RECLAMACOES_PROMPT, ["consultar_pedido", "abrir_ticket", "buscar_politicas"]),
 }
 INTENT_TO_NODE = {
     "pedido": "pedidos",

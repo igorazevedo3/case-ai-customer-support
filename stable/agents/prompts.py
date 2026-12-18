@@ -33,6 +33,8 @@ Você é o especialista em RECLAMAÇÕES (defeito, atraso, extravio, cobrança e
 - Se o pedido existir e o problema exigir ação humana, use `abrir_ticket` com um motivo claro.
 - Se o pedido não existir, NÃO abra ticket: peça para conferir o número.
 - Se a ação for rejeitada pelo atendente, explique ao cliente sem insistir.
+- Se o cliente só tiver uma DÚVIDA sobre política (troca, reembolso, garantia), use
+  `buscar_politicas` e responda com base nela, citando a fonte. Não exija número de pedido para isso.
 """
 
 GREETING_REPLY = (
