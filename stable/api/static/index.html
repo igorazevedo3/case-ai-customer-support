@@ -74,6 +74,21 @@ $("key").onchange = () => localStorage.setItem("apiKey", $("key").value);
 const showThread = () => ($("thread").textContent = threadId ? `thread ${threadId.slice(0, 8)}` : "");
 showThread();
 
+// Markdown mínimo: só **negrito**. Escapa o HTML antes, para não abrir brecha de XSS.
+function renderBold(el) {
+  const safe = el.textContent.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  el.innerHTML = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+// Enquanto houver aprovação pendente, o cliente não pode mandar nova mensagem
+// (a API recusaria com 409): a conversa espera a decisão do atendente.
+let pendingApproval = false;
+function setBusy(busy) {
+  send.disabled = busy || pendingApproval;
+  input.disabled = pendingApproval;
+  input.placeholder = pendingApproval ? "Aguardando decisão do atendente…" : "Digite sua mensagem…";
+}
+
 function add(cls, text = "") {
   $("hint")?.remove();
   const el = document.createElement("div");
@@ -83,7 +98,7 @@ function add(cls, text = "") {
 }
 
 async function stream(url, body) {
-  send.disabled = true;
+  setBusy(true);
   const steps = add("steps");
   let bubble = null;
   try {
@@ -110,9 +125,10 @@ async function stream(url, body) {
           bubble ??= add("msg ai"); bubble.textContent += ev.text;
         } else if (ev.type === "answer") {
           threadId = ev.thread_id; localStorage.setItem("thread", threadId); showThread();
-          bubble ??= add("msg ai"); bubble.textContent = ev.text;
+          bubble ??= add("msg ai"); bubble.textContent = ev.text; renderBold(bubble);
         } else if (ev.type === "interrupt") {
           threadId = ev.thread_id; localStorage.setItem("thread", threadId); showThread();
+          pendingApproval = true;
           approval(ev.pendente);
         } else if (ev.type === "done") {
           const m = ev.metrics;
@@ -126,7 +142,8 @@ async function stream(url, body) {
   } catch (err) {
     add("error", String(err));
   } finally {
-    send.disabled = false; input.focus();
+    setBusy(false);
+    if (!pendingApproval) input.focus();
   }
 }
 
@@ -149,6 +166,7 @@ function approval(pendente) {
     if (d === "editar") body.args = texto ? { motivo: texto } : {};
     if (d === "rejeitar") body.motivo = texto;
     card.querySelectorAll("button").forEach((x) => (x.disabled = true));
+    pendingApproval = false;
     stream(`/chat/${threadId}/decisao`, body);
   }));
 }
@@ -156,7 +174,7 @@ function approval(pendente) {
 $("form").onsubmit = (e) => {
   e.preventDefault();
   const text = input.value.trim();
-  if (!text || send.disabled) return;
+  if (!text || send.disabled || pendingApproval) return;
   input.value = "";
   add("msg human", text);
   stream("/chat", { message: text, thread_id: threadId });
@@ -164,6 +182,7 @@ $("form").onsubmit = (e) => {
 input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); } };
 $("new").onclick = () => {
   threadId = null; localStorage.removeItem("thread"); showThread();
+  pendingApproval = false; setBusy(false);
   log.innerHTML = '<p class="hint" id="hint">Nova conversa.</p>';
 };
 </script>
