@@ -108,7 +108,7 @@ class PostgresStore:
             return conn.execute(
                 "INSERT INTO tickets (pedido_id, motivo) VALUES (%s, %s) RETURNING id",
                 (pedido_id, motivo),
-            ).fetchone()[0]
+            ).fetchone()["id"]  # o pool usa dict_row (exigência do PostgresSaver)
 
     def listar_tickets(self) -> list[dict]:
         with self.pool.connection() as conn:
