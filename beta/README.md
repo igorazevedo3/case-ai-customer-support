@@ -10,7 +10,8 @@ persistente, testes e evals**.
 |---|---|---|
 | Respondia "capital da França" | Node `triage` com **structured output** classifica a intenção; fora do escopo vai para resposta fixa | `state.py`, `graph.py` |
 | Abriu ticket para pedido 9999 (inexistente) | **Validação na tool** + instrução no prompt | `tools.py` |
-| Ações com efeito colateral sem controle | **Human-in-the-loop** com `interrupt()` antes de `abrir_ticket` | `graph.py` (node `aprovacao`) |
+| Ações com efeito colateral sem controle | **Human-in-the-loop** com `interrupt()` antes de `abrir_ticket`: aprovar, editar ou rejeitar | `graph.py` (node `aprovacao`) |
+| Histórico inteiro ia ao LLM a cada turno | **Orçamento de contexto** com `trim_messages` (o checkpointer guarda tudo; só o envio é cortado) | `graph.py` (`recent_history`) |
 | FAQ por palavra-chave | **RAG**: chunks por seção → embeddings → Chroma, com citação da fonte | `rag.py`, `knowledge/` |
 | Memória sumia ao fechar | **SqliteSaver**: retoma a conversa por `thread_id` | `chat.py` |
 | Pedidos em dicionário | **SQLite** com seed automático | `db.py` |
@@ -53,33 +54,53 @@ uv run python -m beta.evals.run_evals           # evals no LangSmith (centavos)
 
 1. `Qual a capital da França?` → triagem `fora_escopo`, **agente nem é chamado** (veja no trace: só 1 chamada de LLM).
 2. `Quero meu dinheiro de volta, paguei no pix` → RAG acha `reembolso.md` sem a palavra "reembolso". Resposta cita a fonte.
-3. `Meu pedido 1004 está atrasado` → consulta, depois **pausa** pedindo aprovação. Aprove (`s`) e digite `tickets`.
-4. Repita com outro pedido e **rejeite** (`n`) com um motivo. Veja como o agente explica ao cliente.
+3. `Meu pedido 1004 está atrasado` → consulta, depois **pausa** pedindo aprovação. Aprove (`a`) e digite `tickets`.
+4. Repita e escolha **editar** (`e`): mude o motivo antes de executar. Depois repita e **rejeite** (`r`) com um motivo.
 5. `O pedido 9999 não chegou` → não abre ticket.
 6. `sair`, depois rode com `--thread <id>` e pergunte `Qual pedido eu mencionei?` → memória persistente.
 
+## Aprovação humana no Studio
+
+Quando o grafo pausa no node `aprovacao`, retome com um destes JSONs:
+
+```json
+{"decisao": "aprovar"}
+{"decisao": "editar", "args": {"motivo": "atraso > 7 dias, prioridade alta"}}
+{"decisao": "rejeitar", "motivo": "cliente já foi atendido por telefone"}
+```
+
+Qualquer outro formato é tratado como rejeição (*fail closed*: na dúvida, não executa).
+
 ## Sobre os evals (leia antes de confiar na nota)
 
-Três avaliadores, do mais objetivo ao mais subjetivo:
+25 casos (incluindo conversas multi-turno) e quatro avaliadores, do mais objetivo ao mais subjetivo:
 
 - `intent_correto` e `tools_corretas`: **determinísticos**. Confiáveis.
-- `correctness`: **LLM-as-judge** comparando com uma resposta de referência. Útil, mas tem limites:
-  pune informação extra correta que não está na referência (falso negativo) e varia entre execuções.
+- `correctness`: LLM-as-judge contra uma resposta de referência. Pune informação extra correta (falso negativo).
+- `groundedness`: LLM-as-judge contra os trechos que o RAG recuperou + o que o cliente disse.
+  Só vale para casos que usaram `buscar_politicas` (os demais ficam fora da média).
 
-Na primeira rodada (gpt-6-luna, 2026-12-18): intent 91%, tools 100%, correctness 82%→91% após corrigir
-um bug do próprio harness. As falhas restantes são instrutivas:
-- "dinheiro de volta" foi classificado como `reclamacao` (ambíguo — o rótulo do dataset é discutível);
-- o juiz reprovou uma resposta de garantia correta porque trazia detalhe a mais.
+Rodada de 2026-12-18 (gpt-6-luna): intent 92%, tools 100%, correctness 80%, groundedness 80%.
 
-Ajustar o dataset só para a nota subir é **gaming**. O certo é melhorar o avaliador
-(ex.: julgar *groundedness* contra os documentos recuperados) — fica de exercício/Estável.
+Como ler as falhas — elas caem em 4 tipos, e só um é "culpa do agente":
+
+| Tipo | Exemplo | Ação certa |
+|---|---|---|
+| Agente/RAG | Resposta de reembolso Pix sem o prazo de 10 dias: o prazo está em outro chunk (`## Prazo`) | Melhorar chunking/recuperação |
+| Agente | Boleto vencido: supôs um reembolso que ninguém perguntou | Ajustar prompt + caso no dataset |
+| Dataset | Referência exigia algo que não estava nos docs (corrigido) | Corrigir a referência |
+| Juiz | Juiz sem ver o resultado das tools acusa "valor inventado" | Dar ao juiz o contexto certo |
+| Taxonomia | "Dinheiro de volta" vira `reclamacao` em vez de `politica` | Rever as intenções |
+
+Ajustar o dataset só para a nota subir é **gaming**. Corrigir uma referência errada ou um juiz cego não é.
 
 ## Exercícios
 
 - Adicione `cancelar_pedido` (sensível, só se "aguardando pagamento") e um teste para ele.
 - Adicione um caso ao dataset para um bug que você encontrar, rode os evals e compare experimentos.
 - Troque `OPENAI_MODEL` por outro modelo, rode os evals e compare custo × qualidade.
-- Crie um avaliador de groundedness com `RAG_GROUNDEDNESS_PROMPT` do `openevals`.
+- Resolva a falha do prazo de reembolso: aumente `k` na busca **ou** inclua o prazo em cada chunk. Rode os evals e compare os experimentos.
+- Dê ao juiz de `correctness` os resultados das tools e veja quantos falsos negativos somem.
 
 ## Limitações conscientes (viram o Estável)
 
@@ -87,5 +108,5 @@ Ajustar o dataset só para a nota subir é **gaming**. O certo é melhorar o ava
 - CLI → **API** (FastAPI/LangGraph Server) + **deploy** + autenticação.
 - SQLite/Chroma locais → **Postgres + pgvector**.
 - Sem limite de custo/latência → **monitoramento**, alertas e orçamento por conversa.
-- Histórico cresce sem fim → **sumarização** do contexto.
+- Histórico só é cortado → **sumarização** das mensagens antigas (não perde fatos do começo da conversa).
 - Guardrails só de escopo → **PII**, prompt injection e moderação.
