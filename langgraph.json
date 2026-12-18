@@ -5,7 +5,8 @@
   "graphs": {
     "alpha_high": "./alpha/agent_high.py:graph",
     "alpha_graph": "./alpha/agent_graph.py:graph",
-    "beta": "./beta/graph.py:graph"
+    "beta": "./beta/graph.py:graph",
+    "stable": "./stable/studio.py:graph"
   },
   "env": ".env"
 }
