@@ -1,0 +1,36 @@
+# Sobe o Estável completo: Postgres (com pgvector) + API.
+#   docker compose up --build
+#   Chat: http://localhost:8000   ·   Swagger: http://localhost:8000/docs
+#
+# Segredos (OPENAI_API_KEY, LANGSMITH_*, STABLE_API_KEY) vêm do .env.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: lojinha
+      POSTGRES_PASSWORD: lojinha
+      POSTGRES_DB: lojinha
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lojinha"]
+      interval: 5s
+      retries: 10
+    # Porta exposta só na máquina local (não na rede).
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      STABLE_BACKEND: postgres
+      DATABASE_URL: postgresql://lojinha:lojinha@db:5432/lojinha
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  pgdata:
