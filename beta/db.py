@@ -8,6 +8,8 @@ O banco é criado e populado automaticamente no primeiro acesso.
 
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from beta import config
 
@@ -46,8 +48,23 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
+@contextmanager
+def _transacao() -> Iterator[sqlite3.Connection]:
+    """Abre conexão, faz commit (ou rollback em erro) e SEMPRE fecha.
+
+    Pegadinha do sqlite3: `with sqlite3.connect(...) as conn` só faz
+    commit/rollback — NÃO fecha a conexão. Por isso o `finally: close()`.
+    """
+    conn = connect()
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
+
+
 def get_pedido(pedido_id: str) -> dict | None:
-    with connect() as conn:
+    with _transacao() as conn:
         row = conn.execute("SELECT * FROM pedidos WHERE id = ?", (pedido_id,)).fetchone()
     if row is None:
         return None
@@ -57,7 +74,7 @@ def get_pedido(pedido_id: str) -> dict | None:
 
 
 def criar_ticket(pedido_id: str, motivo: str) -> int:
-    with connect() as conn:
+    with _transacao() as conn:
         cur = conn.execute(
             "INSERT INTO tickets (pedido_id, motivo) VALUES (?, ?)", (pedido_id, motivo)
         )
@@ -65,5 +82,5 @@ def criar_ticket(pedido_id: str, motivo: str) -> int:
 
 
 def listar_tickets() -> list[dict]:
-    with connect() as conn:
+    with _transacao() as conn:
         return [dict(r) for r in conn.execute("SELECT * FROM tickets ORDER BY id")]
