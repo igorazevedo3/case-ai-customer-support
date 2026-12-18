@@ -69,8 +69,10 @@ def _print_step(node_name: str, msg) -> None:
     elif msg.type == "tool":
         preview = str(msg.content).replace("\n", " ")[:120]
         print(f"  [{node_name}] {msg.name} retornou: {preview}")
-    elif msg.content:
-        print(f"Agente: {msg.content}")
+    elif msg.text:
+        # .text junta só os blocos de texto. Modelos de raciocínio devolvem
+        # `content` como LISTA de blocos (ex.: reasoning + text), não string.
+        print(f"Agente: {msg.text}")
 
 
 if __name__ == "__main__":
