@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "==> compilando (erros de sintaxe/import)"
-uv run python -m compileall -q alpha beta tests
+uv run python -m compileall -q alpha beta stable tests
 
 echo "==> testes"
 uv run pytest -q

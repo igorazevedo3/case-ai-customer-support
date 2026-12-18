@@ -1,0 +1,41 @@
+# CI: roda a cada push e PR.
+# - test: gate completo (compila + pytest), incluindo integração com Postgres/pgvector real.
+# - docker: garante que a imagem de produção builda.
+# Não chama a OpenAI: os testes usam modelos e embeddings falsos (grátis e determinísticos).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: lojinha
+          POSTGRES_PASSWORD: lojinha
+          POSTGRES_DB: lojinha
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lojinha"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STABLE_PG_TESTS: "1"
+      DATABASE_URL: postgresql://lojinha:lojinha@localhost:5432/lojinha
+      OPENAI_API_KEY: sk-ci-falso
+      LANGSMITH_TRACING: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --frozen
+      - run: ./scripts/verify.sh
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t lojinha-suporte .
