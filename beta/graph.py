@@ -26,17 +26,38 @@ Três padrões de mercado aparecem aqui:
 """
 
 from langchain.chat_models import init_chat_model
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage, trim_messages
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 from langgraph.types import Command, interrupt
 
-from beta.config import AGENT_PROMPT, MODEL, OUT_OF_SCOPE_REPLY, SENSITIVE_TOOLS, TRIAGE_PROMPT
+from beta.config import (
+    AGENT_MAX_TOKENS,
+    AGENT_PROMPT,
+    MODEL,
+    OUT_OF_SCOPE_REPLY,
+    SENSITIVE_TOOLS,
+    TRIAGE_MAX_TOKENS,
+    TRIAGE_PROMPT,
+)
 from beta.state import SupportState, Triage
 from beta.tools import TOOLS
 
-# Quantas mensagens recentes a triagem enxerga (contexto para "e quando chega?").
-TRIAGE_WINDOW = 6
+
+def recent_history(messages: list[BaseMessage], max_tokens: int) -> list[BaseMessage]:
+    """GESTÃO DE CONTEXTO: mantém só as mensagens mais recentes que cabem no orçamento.
+
+    `start_on="human"` garante que o recorte comece numa mensagem do cliente.
+    Isso evita mandar um ToolMessage "órfão" (sem a AIMessage que pediu a tool),
+    que a API da OpenAI rejeita com erro. Cortar com `messages[-N:]` não garante isso.
+    """
+    return trim_messages(
+        messages,
+        max_tokens=max_tokens,
+        token_counter="approximate",  # estimativa por caracteres, sem tokenizer
+        strategy="last",
+        start_on="human",
+    )
 
 
 def build_graph(checkpointer=None, triage_model=None, agent_model=None):
@@ -55,7 +76,7 @@ def build_graph(checkpointer=None, triage_model=None, agent_model=None):
 
     def triage(state: SupportState) -> dict:
         """Classifica a intenção. Structured output -> objeto Triage validado."""
-        recentes = state["messages"][-TRIAGE_WINDOW:]
+        recentes = recent_history(state["messages"], TRIAGE_MAX_TOKENS)
         result: Triage = triage_model.invoke([SystemMessage(TRIAGE_PROMPT), *recentes])
         return {"intent": result.intent}
 
@@ -64,7 +85,8 @@ def build_graph(checkpointer=None, triage_model=None, agent_model=None):
         return {"messages": [AIMessage(OUT_OF_SCOPE_REPLY)]}
 
     def agent(state: SupportState) -> dict:
-        response = agent_model.invoke([SystemMessage(AGENT_PROMPT), *state["messages"]])
+        historico = recent_history(state["messages"], AGENT_MAX_TOKENS)
+        response = agent_model.invoke([SystemMessage(AGENT_PROMPT), *historico])
         return {"messages": [response]}
 
     def aprovacao(state: SupportState) -> Command:

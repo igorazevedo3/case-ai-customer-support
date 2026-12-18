@@ -24,6 +24,12 @@ DB_PATH = DATA_DIR / "loja.db"
 CHECKPOINT_PATH = DATA_DIR / "checkpoints.db"
 CHROMA_DIR = DATA_DIR / "chroma"
 
+# Orçamento de contexto (tokens aproximados) enviado ao LLM a cada chamada.
+# O histórico COMPLETO continua salvo no checkpointer; só o que vai para o
+# modelo é cortado. Sem isso, o custo por turno cresce sem limite.
+AGENT_MAX_TOKENS = int(os.getenv("AGENT_MAX_TOKENS", "4000"))
+TRIAGE_MAX_TOKENS = 1000  # a triagem só precisa do contexto recente
+
 # Tools que mudam algo no mundo real exigem aprovação humana antes de rodar.
 SENSITIVE_TOOLS = {"abrir_ticket"}
 
