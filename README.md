@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml/badge.svg)](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml)
 
-> **A self-directed AI Engineering study case, created by [Igor](https://github.com/igorazevedo3) and built with AI assistance.**
+> **A self-directed AI Engineering study case, created by [Igor Vaz](https://github.com/igorazevedo3) and built with AI assistance.**
 > I set the goals, scope, architecture decisions and review criteria; the code was written in AI pair programming
 > with Claude Code. The store ("Lojinha Pixel"), its orders and policies are fictional. This is an educational project, not a production system.
 
@@ -114,7 +114,11 @@ next steps, in [`stable/README.md`](stable/README.md).
 
 ## Authorship and AI disclosure
 
-Created and directed by [Igor](https://github.com/igorazevedo3) as a study case in AI Engineering / Forward Deployed
+Created and directed by [Igor Vaz](https://github.com/igorazevedo3) as a study case in AI Engineering / Forward Deployed
 Engineering. Implementation was done with AI pair programming (Claude Code): commits carry a `Co-Authored-By` trailer
 for transparency. Every stage was planned through interviews about scope and trade-offs, validated with tests and
 evals, and reviewed before moving on.
+
+## License
+
+[MIT](LICENSE)
