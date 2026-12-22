@@ -1,6 +1,6 @@
 # Estável — arquitetura de produção
 
-> **Case de estudo** idealizado e conduzido por [Igor](https://github.com/igorazevedo3), com código desenvolvido
+> **Case de estudo** idealizado e conduzido por [Igor Vaz](https://github.com/igorazevedo3), com código desenvolvido
 > com apoio de IA (Claude Code). Projeto educacional: a Lojinha Pixel, seus pedidos e políticas são fictícios.
 > Visão geral em inglês no [README principal](../README.md).
 

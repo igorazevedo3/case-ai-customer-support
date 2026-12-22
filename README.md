@@ -2,12 +2,17 @@
 
 [![CI](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml/badge.svg)](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml)
 
-> **A self-directed AI Engineering study case, created by [Igor](https://github.com/igorazevedo3) and built with AI assistance.**
+**One customer support agent, built three times (Alpha → Beta → Stable), to show what separates an LLM demo from a system a company can run. From Beta to Stable, answer correctness went from 80% to 88% in the evals.**
+
+- **Problem.** A support chatbot demo is quick to build. In real use, it can route a request to the wrong place, answer without a source or take an action nobody approved.
+- **Solution.** A router sends each message to a specialist agent for orders, policies or complaints. Policy answers cite their source, and a support ticket only opens after a person approves it.
+- **What makes it different.** Beta and Stable were measured on the same 25 cases. The first multi-agent version dropped correctness to 68%, and the evals caught it before the fix.
+- **Results.** Groundedness went from 80% to 89%, while correct tool use slipped from 100% to 96%. A typical turn costs US$ 0.0001–0.0005.
+- **Limits.** The store and its data are fictional, each score comes from a single run, and it is not deployed.
+
+> **A self-directed AI Engineering study case, created by [Igor Vaz](https://github.com/igorazevedo3) and built with AI assistance.**
 > I set the goals, scope, architecture decisions and review criteria; the code was written in AI pair programming
 > with Claude Code. The store ("Lojinha Pixel"), its orders and policies are fictional. This is an educational project, not a production system.
-
-A customer support agent for a fictional electronics e-commerce, built **three times** with increasing maturity —
-**Alpha → Beta → Stable** — to learn, hands-on, what separates an LLM demo from a system a company can run.
 
 ![Web chat demo: order lookup, policy question answered via RAG with source citation, and a support ticket paused for human approval and edited before execution](docs/demo.gif)
 
@@ -114,7 +119,11 @@ next steps, in [`stable/README.md`](stable/README.md).
 
 ## Authorship and AI disclosure
 
-Created and directed by [Igor](https://github.com/igorazevedo3) as a study case in AI Engineering / Forward Deployed
+Created and directed by [Igor Vaz](https://github.com/igorazevedo3) as a study case in AI Engineering / Forward Deployed
 Engineering. Implementation was done with AI pair programming (Claude Code): commits carry a `Co-Authored-By` trailer
 for transparency. Every stage was planned through interviews about scope and trade-offs, validated with tests and
 evals, and reviewed before moving on.
+
+## License
+
+[MIT](LICENSE)
