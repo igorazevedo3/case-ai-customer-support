@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "stable/api/main.py": {
+      "maxDuration": 120,
+      "excludeFiles": "{tests/**,docs/**,alpha/**}"
+    }
+  },
+  "crons": [
+    { "path": "/manutencao", "schedule": "0 3 * * *" },
+    { "path": "/manutencao", "schedule": "0 15 * * *" }
+  ]
+}

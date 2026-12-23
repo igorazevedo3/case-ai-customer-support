@@ -27,3 +27,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+# Onde a Vercel encontra a aplicação.
+[tool.vercel]
+entrypoint = "stable.api.main:app"
