@@ -16,8 +16,10 @@ classificador dedicado; dado pessoal em formato livre exige NER.
 
 import re
 
+# Chave da OpenAI colada por engano na conversa não pode ir para o LLM nem para o banco.
 # Ordem importa: cartão (13-16 dígitos) antes de CPF (11) antes de telefone.
 PII_PATTERNS = [
+    ("CHAVE", re.compile(r"\bsk-[A-Za-z0-9_-]{16,}")),
     ("CARTAO", re.compile(r"\b(?:\d[ -]?){12,15}\d\b")),
     ("CPF", re.compile(r"\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b")),
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),

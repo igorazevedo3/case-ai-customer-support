@@ -12,11 +12,11 @@ from langchain_openai import OpenAIEmbeddings
 
 from stable import config, rag
 from stable.graph import build_graph
-from stable.store import MemoryStore
+from stable.store import SERVICO, MemoryStore
 from stable.tools import make_tools
 
 _store = MemoryStore()
 _vectorstore = InMemoryVectorStore(OpenAIEmbeddings(model=config.EMBEDDING_MODEL))
 rag.ingest(_vectorstore)
 
-graph = build_graph(make_tools(_store, _vectorstore))
+graph = build_graph(make_tools(_store, _vectorstore, SERVICO))

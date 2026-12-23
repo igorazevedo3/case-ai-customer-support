@@ -7,6 +7,10 @@ import os
 
 os.environ.setdefault("OPENAI_API_KEY", "sk-teste-falso")
 os.environ["LANGSMITH_TRACING"] = "false"
+# Os testes não herdam a configuração de quem roda: sem limites e fora da Vercel.
+os.environ["STABLE_API_KEY"] = "chave-de-teste"
+for nome in ("STABLE_BACKEND", "LIMITES_DEMO", "SEGREDO_DEMO", "VERCEL"):
+    os.environ.pop(nome, None)
 
 import pytest
 from langchain_core.embeddings import DeterministicFakeEmbedding

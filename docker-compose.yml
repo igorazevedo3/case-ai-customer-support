@@ -3,9 +3,9 @@
 
 # Sobe o Estável completo: Postgres (com pgvector) + API.
 #   docker compose up --build
-#   Chat: http://localhost:8000   ·   Swagger: http://localhost:8000/docs
+#   Case: http://localhost:8000   ·   Demo: http://localhost:8000/demo   ·   Swagger: http://localhost:8000/docs
 #
-# Segredos (OPENAI_API_KEY, LANGSMITH_*, STABLE_API_KEY) vêm do .env.
+# Segredos (OPENAI_API_KEY, LANGSMITH_*, STABLE_API_KEY) vêm do .env. A demo não precisa de nenhum.
 services:
   db:
     image: pgvector/pgvector:pg17

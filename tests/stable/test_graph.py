@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage
 from langgraph.types import Command
 
 from stable.agents.prompts import BLOCKED_REPLY, GREETING_REPLY
+from stable.store import SERVICO
 
 from .conftest import FakeAgent, tool_call
 
@@ -53,7 +54,7 @@ def test_especialista_de_politicas_nao_tem_tool_de_ticket(make_runtime):
     politicas = FakeAgent(tool_call("abrir_ticket", {"pedido_id": "1004", "motivo": "x"}), AIMessage("ok"))
     rt = make_runtime("politica", politicas=politicas)
     rt.graph.invoke(_user("como funciona a troca?"), CFG)
-    assert rt.store.listar_tickets() == []
+    assert rt.store.listar_tickets(SERVICO) == []
     erro = politicas.chamadas[-1][-1]
     assert erro.type == "tool" and "not a valid tool" in erro.content.lower()
 
@@ -68,10 +69,10 @@ def test_reclamacao_pausa_e_retoma_no_subgrafo(make_runtime):
 
     interrupts = rt.graph.get_state(CFG).interrupts
     assert interrupts and interrupts[0].value["agente"] == "reclamacoes"
-    assert rt.store.listar_tickets() == []
+    assert rt.store.listar_tickets(SERVICO) == []
 
     out = rt.graph.invoke(Command(resume={"decisao": "editar", "args": {"motivo": "atraso grave"}}), CFG)
-    assert rt.store.listar_tickets()[0]["motivo"] == "atraso grave"
+    assert rt.store.listar_tickets(SERVICO)[0]["motivo"] == "atraso grave"
     assert out["messages"][-1].content == "Ticket aberto."
 
 
@@ -83,5 +84,5 @@ def test_reclamacao_rejeitada(make_runtime):
     rt = make_runtime("reclamacao", reclamacoes=reclamacoes)
     rt.graph.invoke(_user("meu pedido 1004 atrasou"), CFG)
     rt.graph.invoke(Command(resume={"decisao": "rejeitar", "motivo": "duplicado"}), CFG)
-    assert rt.store.listar_tickets() == []
+    assert rt.store.listar_tickets(SERVICO) == []
     assert "duplicado" in reclamacoes.chamadas[-1][-1].content

@@ -1,0 +1,225 @@
+/* Cores e fontes do design system da IAMV. Para trocar a marca, mude aqui e em ../marca.py. */
+:root {
+  --fundo: #fafaf7;
+  --folha: #ffffff;
+  --tinta: #14284c;
+  --apoio: #4a5568;
+  --linha: #e2e5eb;
+  --realce: #f5e9d7;
+  --azul: #255ca6;
+  --laranja: #e0762a;
+  --verde: #2f8f5e;
+  --erro: #9b2c2c;
+  --escuro: #0e1d38;
+  --destaque: #f48a3e;
+  --topo: 3.75rem;
+  --texto: Inter, system-ui, sans-serif;
+  --titulo: Montserrat, system-ui, sans-serif;
+  --conta: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* O topo é fixo: nada com foco fica atrás dele. */
+  scroll-padding-top: calc(var(--topo) + 1.5rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--folha);
+  color: var(--tinta);
+  font: 400 1.0625rem / 1.5 var(--texto);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2 {
+  font-family: var(--titulo);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.125rem, 5.4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
+}
+
+h2:focus {
+  outline: none;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+code {
+  color: var(--apoio);
+  font: 400 0.8125rem var(--conta);
+}
+
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 3;
+  padding: 0.75rem 1rem;
+  background: var(--folha);
+}
+
+.pular:focus {
+  top: 0.5rem;
+}
+
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--topo);
+  padding: 0 clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--linha);
+  background: var(--folha);
+}
+
+.topo > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.topo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+
+.topo .marca {
+  gap: 0.625rem;
+  font: 700 1rem var(--titulo);
+  text-decoration: none;
+}
+
+.topo .marca img {
+  border-radius: 0.375rem;
+}
+
+.idioma {
+  justify-content: center;
+  min-width: 2.75rem;
+  color: var(--azul);
+  font-weight: 600;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid var(--destaque);
+  border-radius: 0.625rem;
+  background: var(--destaque);
+  color: var(--tinta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.botao:hover {
+  border-color: var(--laranja);
+  background: var(--laranja);
+}
+
+.botao.vazado {
+  border-color: #5a6e94;
+  background: none;
+  color: #fff;
+}
+
+.botao.vazado:hover {
+  border-color: #fff;
+}
+
+.botao.contorno {
+  border-color: var(--azul);
+  background: none;
+  color: var(--azul);
+}
+
+.botao.contorno:hover {
+  background: var(--azul);
+  color: #fff;
+}

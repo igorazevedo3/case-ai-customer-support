@@ -19,7 +19,9 @@ def _normalizar(pedido_id: str) -> str:
     return pedido_id.strip().lstrip("#")
 
 
-def make_tools(store: Store, vectorstore: VectorStore) -> dict[str, BaseTool]:
+def make_tools(store: Store, vectorstore: VectorStore, dono: str) -> dict[str, BaseTool]:
+    """`dono` vem de quem fez a requisição, nunca do LLM: por isso não é argumento da tool."""
+
     @tool
     def consultar_pedido(pedido_id: str) -> str:
         """Consulta status, itens, valor e previsão de entrega de um pedido pelo número (ex.: "1002")."""
@@ -42,7 +44,7 @@ def make_tools(store: Store, vectorstore: VectorStore) -> dict[str, BaseTool]:
         pedido_id = _normalizar(pedido_id)
         if store.get_pedido(pedido_id) is None:
             return f"Erro: pedido {pedido_id} não existe. Ticket NÃO foi aberto."
-        ticket_id = store.criar_ticket(pedido_id, motivo)
+        ticket_id = store.criar_ticket(dono, pedido_id, motivo)
         return f"Ticket TCK-{ticket_id:04d} aberto para o pedido {pedido_id}. Prazo de resposta: 24h."
 
     return {t.name: t for t in (consultar_pedido, buscar_politicas, abrir_ticket)}

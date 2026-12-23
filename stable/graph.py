@@ -60,15 +60,22 @@ class StableState(MessagesState):
     pii: list[str]  # tipos de dado pessoal mascarados no último turno (para auditoria)
 
 
-def build_graph(tools: dict, checkpointer=None, router_model=None, agent_models: dict | None = None):
+def build_graph(
+    tools: dict,
+    checkpointer=None,
+    router_model=None,
+    agent_models: dict | None = None,
+    criar_llm=lambda: init_chat_model(MODEL),
+):
     """Monta o grafo completo.
 
-    tools: dict nome -> tool, vindo de stable.tools.make_tools(store, vectorstore).
+    tools: dict nome -> tool, vindo de stable.tools.make_tools(store, vectorstore, dono).
     router_model / agent_models: injetáveis para testes; por padrão usam MODEL.
+    criar_llm: de onde vem o modelo, para usar a chave de quem está pedindo.
     """
     agent_models = dict(agent_models or {})
     if router_model is None or len(agent_models) < len(SPECIALISTS):
-        llm = init_chat_model(MODEL)
+        llm = criar_llm()
         router_model = router_model or llm.with_structured_output(Triage)
         for name, (_, tool_names) in SPECIALISTS.items():
             agent_models.setdefault(name, llm.bind_tools([tools[t] for t in tool_names]))

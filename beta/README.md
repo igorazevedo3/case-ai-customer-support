@@ -16,7 +16,7 @@ persistente, testes e evals**.
 | Abriu ticket para pedido 9999 (inexistente) | **Validação na tool** + instrução no prompt | `tools.py` |
 | Ações com efeito colateral sem controle | **Human-in-the-loop** com `interrupt()` antes de `abrir_ticket`: aprovar, editar ou rejeitar | `graph.py` (node `aprovacao`) |
 | Histórico inteiro ia ao LLM a cada turno | **Orçamento de contexto** com `trim_messages` (o checkpointer guarda tudo; só o envio é cortado) | `graph.py` (`recent_history`) |
-| FAQ por palavra-chave | **RAG**: chunks por seção → embeddings → Chroma, com citação da fonte | `rag.py`, `knowledge/` |
+| FAQ por palavra-chave | **RAG**: chunks por seção → embeddings → índice local, com citação da fonte | `rag.py`, `knowledge/` |
 | Memória sumia ao fechar | **SqliteSaver**: retoma a conversa por `thread_id` | `chat.py` |
 | Pedidos em dicionário | **SQLite** com seed automático | `db.py` |
 | "Será que piorou?" | **pytest** (fluxo, sem LLM) + **evals** no LangSmith (comportamento, com LLM) | `tests/beta/`, `evals/` |
@@ -110,7 +110,7 @@ Ajustar o dataset só para a nota subir é **gaming**. Corrigir uma referência 
 
 - Um único agente faz tudo → **multi-agente** com especialistas e roteador.
 - CLI → **API** (FastAPI/LangGraph Server) + **deploy** + autenticação.
-- SQLite/Chroma locais → **Postgres + pgvector**.
+- SQLite e índice locais → **Postgres + pgvector**.
 - Sem limite de custo/latência → **monitoramento**, alertas e orçamento por conversa.
 - Histórico só é cortado → **sumarização** das mensagens antigas (não perde fatos do começo da conversa).
 - Guardrails só de escopo → **PII**, prompt injection e moderação.

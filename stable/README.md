@@ -2,7 +2,7 @@
 
 > **Case de estudo** idealizado e conduzido por [Igor Vaz](https://github.com/igorazevedo3), com código desenvolvido
 > com apoio de IA (Claude Code). Projeto educacional: a Lojinha Pixel, seus pedidos e políticas são fictícios.
-> Visão geral em inglês no [README principal](../README.md).
+> Visão geral no [README principal](../README.pt.md).
 
 O agente de suporte vira um **serviço**: vários agentes especialistas atrás de um router,
 API HTTP com streaming, chat web, Postgres/pgvector, guardrails, métricas de custo e CI.
@@ -10,7 +10,7 @@ API HTTP com streaming, chat web, Postgres/pgvector, guardrails, métricas de cu
 ## Arquitetura
 
 ```
- cliente ─▶ chat web / HTTP ─▶ FastAPI (API key, SSE)
+ cliente ─▶ chat web / HTTP ─▶ FastAPI (chave do visitante ou API key, SSE)
                                    │
                                    ▼
              ┌───────────┐ injection ─▶ bloquear ─▶ END
@@ -34,8 +34,9 @@ API HTTP com streaming, chat web, Postgres/pgvector, guardrails, métricas de cu
 |---|---|---|---|
 | Agentes | 1 agente com todas as tools | Router + 3 especialistas (subgrafos) | Prompts curtos e focados; tools isoladas por agente (o de políticas não pode abrir ticket) |
 | Interface | CLI | API FastAPI com SSE + chat web | Integra com qualquer front, app ou outro sistema |
-| Dados | SQLite + Chroma (arquivos) | Postgres + pgvector (1 banco) | Concorrência, backup, um lugar só para operar |
+| Dados | SQLite + índice local (arquivos) | Postgres + pgvector (1 banco) | Concorrência, backup, um lugar só para operar |
 | Infra trocável | Acoplada | `Store` + `VectorStore` + `runtime.py` | Mesmo código em memória (dev/testes) e Postgres (prod) |
+| Acesso | Uma pessoa, no terminal | Cada visita com a própria chave, as próprias conversas e os próprios tickets | Quem testa paga o próprio uso, e ninguém vê a conversa de outro |
 | Guardrails | Só escopo (LLM) | + regex de PII e injection antes de qualquer LLM | Dado pessoal não chega ao modelo nem ao banco |
 | Observabilidade | Só LangSmith | + tokens, US$ e latência por turno (API + log JSON) | Custo por atendimento é métrica de produto |
 | Qualidade | pytest + evals | + integração com Postgres real no CI + build Docker | Garante que o que roda em prod foi testado |
@@ -48,17 +49,20 @@ API HTTP com streaming, chat web, Postgres/pgvector, guardrails, métricas de cu
 4. `guardrails.py` — regex de PII e prompt injection.
 5. `agents/prompts.py` e `agents/specialist.py` — um subgrafo por especialista.
 6. `graph.py` — grafo principal. **Arquivo central do Estável.**
-7. `runtime.py` — monta tudo para `memory` ou `postgres`.
+7. `runtime.py` — monta tudo para `memory` ou `postgres`, com o grafo preso ao dono e à chave de quem pede.
 8. `observability.py` — tokens, custo e latência por turno.
-9. `api/main.py` e `api/static/index.html` — API e chat web.
-10. `../tests/stable/` — unidade (fakes), API (TestClient) e integração (Postgres, só no CI).
+9. `identidade.py` e `visitante.py` — quem é a visita e como a chave dela é usada sem ser gravada.
+10. `api/main.py` — API e quem pode ver o quê. `api/paginas.py` e `api/static/` — página do case e demo.
+11. `schema.sql` — todas as tabelas, para colar no Supabase.
+12. `../tests/stable/` — unidade (fakes), API (TestClient) e integração (Postgres, só no CI).
 
 ## Rodar
 
 ```bash
 # Desenvolvimento, sem infraestrutura (backend em memória):
 uv run uvicorn stable.api.main:app --reload
-#   Chat:    http://127.0.0.1:8000        (API key padrão: dev-key)
+#   Case:    http://127.0.0.1:8000/pt
+#   Demo:    http://127.0.0.1:8000/demo   (a chave da OpenAI é digitada na tela)
 #   Swagger: http://127.0.0.1:8000/docs
 
 # Produção local com Postgres (precisa de Docker):
@@ -74,12 +78,15 @@ No VPS, acesse a API pelo mesmo túnel SSH do Studio, trocando a porta:
 
 ### Exemplo de uso da API
 
+Para outro sistema chamar a API com a sua chave da OpenAI, defina `OPENAI_API_KEY` e `STABLE_API_KEY` no `.env`.
+Sem `STABLE_API_KEY`, esse caminho fica fechado.
+
 ```bash
-curl -N http://127.0.0.1:8000/chat -H 'X-API-Key: dev-key' -H 'Content-Type: application/json' \
+curl -N http://127.0.0.1:8000/chat -H "X-API-Key: $STABLE_API_KEY" -H 'Content-Type: application/json' \
   -d '{"message": "Meu pedido 1004 está atrasado", "thread_id": "demo"}'
 # ... eventos SSE: step, token, interrupt (aprovação pendente), done (métricas)
 
-curl -N http://127.0.0.1:8000/chat/demo/decisao -H 'X-API-Key: dev-key' -H 'Content-Type: application/json' \
+curl -N http://127.0.0.1:8000/chat/demo/decisao -H "X-API-Key: $STABLE_API_KEY" -H 'Content-Type: application/json' \
   -d '{"decisao": "editar", "args": {"motivo": "atraso de 8 dias"}}'
 ```
 
@@ -105,8 +112,9 @@ Números de uma rodada cada: há variação entre execuções. Compare tendênci
 
 - **Guardrails por regex**: pegam o óbvio. Injection sofisticada pede classificador dedicado;
   PII em formato livre (nome, endereço) pede NER (ex.: Presidio).
-- **API key única**: suficiente para serviço interno. Multi-cliente pede OAuth/JWT e rate limit.
-- **Sem deploy**: Dockerfile, compose e CI estão prontos; o deploy ficou fora do escopo desta versão.
+- **Visita sem login**: um cookie assinado, válido por 24 horas, separa um visitante do outro. Cliente de verdade pede login (OAuth/JWT).
+- **API key única** para sistemas: suficiente para serviço interno.
+- **Falha depois da aprovação**: se a chave falhar logo após aprovar, o ticket já existe e a resposta não chega. Resolver pede uma etapa que retome só a resposta.
 - **Sumarização**: o histórico ainda é só cortado por orçamento de tokens.
 - **Orçamento por conversa**: o custo é medido, mas não há limite que interrompa a conversa.
 
