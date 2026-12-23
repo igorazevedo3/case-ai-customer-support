@@ -1,6 +1,6 @@
 # AI Customer Support
 
-[![CI](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml/badge.svg)](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml) · [Leia em português](README.pt.md)
+[![CI](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml/badge.svg)](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml) · [Leia em português](README.pt.md) · **[See the case](https://case-ai-customer-support.vercel.app/en)** · [Open the demo](https://case-ai-customer-support.vercel.app/demo)
 
 **One customer support agent, built three times (Alpha → Beta → Stable), to show what separates an LLM demo from a system a company can run. From Beta to Stable, answer correctness went from 80% to 88% in the evals.**
 
@@ -12,9 +12,9 @@
 
 | You want to | Start here |
 |---|---|
-| See the value, no code | The recording below, or the case page and the demo [on your machine](#run-it-on-your-machine), without a key |
-| Review the engineering | [Agent graph](stable/graph.py), [visitor isolation](stable/api/main.py), [tests](tests/stable/test_visitante.py), [scores and what went wrong](stable/README.md) and [decisions](docs/decisoes.md) |
-| Chat with the agent | The demo, with [your OpenAI key](#your-openai-key) |
+| See the value, no code | [Case page](https://case-ai-customer-support.vercel.app/en), then the [recorded conversation](https://case-ai-customer-support.vercel.app/demo?exemplo=reclamacao), without a key |
+| Review the engineering | [Technical mode](https://case-ai-customer-support.vercel.app/demo?exemplo=reclamacao&tecnico=1), [agent graph](stable/graph.py), [visitor isolation](stable/api/main.py), [tests](tests/stable/test_visitante.py), [scores and what went wrong](stable/README.md) and [decisions](docs/decisoes.md) |
+| Chat with the agent | [Live demo](https://case-ai-customer-support.vercel.app/demo?chave=1), with [your OpenAI key](#your-openai-key) |
 | Clone and adapt | [Run it on your machine](#run-it-on-your-machine), [use your own store](#use-your-own-store), [publish your copy](#publish-your-copy) and [change the branding](#change-the-branding) |
 
 ![Web chat demo: order lookup, policy question answered via RAG with source citation, and a support ticket paused for human approval and edited before execution](docs/demo.gif)
@@ -172,6 +172,10 @@ Created and directed by [Igor Vaz](https://github.com/igorazevedo3) as a study c
 Engineering. Implementation was done with AI pair programming (Claude Code): commits carry a `Co-Authored-By` trailer
 for transparency. Every stage was planned through interviews about scope and trade-offs, validated with tests and
 evals, and reviewed before moving on. The store ("Lojinha Pixel"), its orders and policies are fictional.
+
+## Contributing
+
+Forks and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem in private, see [SECURITY.md](SECURITY.md).
 
 ## License
 
