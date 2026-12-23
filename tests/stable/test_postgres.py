@@ -10,7 +10,6 @@ pulados, a menos que exista um banco:
 
 import os
 import uuid
-from pathlib import Path
 
 import psycopg
 import pytest
@@ -73,26 +72,6 @@ def test_aprovacao_sobrevive_a_reinicio_do_servico():
         assert out["messages"][-1].content == "Ticket aberto."
         tickets = rt.store.listar_tickets(SERVICO)
         assert len(tickets) == antes + 1 and tickets[-1]["motivo"] == "atraso pg"
-
-
-@pytest.fixture
-def banco_dividido():
-    """O banco com a tabela de outro sistema e com o usuário que o usuario.sql cria."""
-    pasta = Path(config.__file__).parent
-    apagar = """drop schema if exists outro_sistema cascade;
-        do $$ begin if exists (select from pg_roles where rolname = 'suporte_app') then
-            drop owned by suporte_app; drop role suporte_app; end if; end $$"""
-    with psycopg.connect(config.DATABASE_URL, autocommit=True) as conn:
-        conn.execute(apagar)
-        conn.execute("create schema outro_sistema; create table outro_sistema.segredos (x int)")
-        conn.execute((pasta / "schema.sql").read_text(encoding="utf-8"))
-        cur = conn.execute((pasta / "usuario.sql").read_text(encoding="utf-8"))
-        while cur.nextset():
-            pass
-        senha, de_fora = cur.fetchone()
-        assert de_fora == 0
-        yield psycopg.conninfo.make_conninfo(config.DATABASE_URL, user="suporte_app", password=senha)
-        conn.execute(apagar)
 
 
 def test_usuario_da_demo_atende_uma_visita_e_so_alcanca_o_suporte(monkeypatch, banco_dividido):
