@@ -53,7 +53,7 @@ API HTTP com streaming, chat web, Postgres/pgvector, guardrails, métricas de cu
 8. `observability.py` — tokens, custo e latência por turno.
 9. `identidade.py` e `visitante.py` — quem é a visita e como a chave dela é usada sem ser gravada.
 10. `api/main.py` — API e quem pode ver o quê. `api/paginas.py` e `api/static/` — página do case e demo.
-11. `schema.sql` — todas as tabelas, para colar no Supabase.
+11. `schema.sql` — todas as tabelas, para colar no Supabase. `usuario.sql` cria o usuário restrito da demo.
 12. `../tests/stable/` — unidade (fakes), API (TestClient) e integração (Postgres, só no CI).
 
 ## Rodar

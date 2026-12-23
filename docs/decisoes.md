@@ -12,6 +12,7 @@ As decisões dos três estágios estão nos README de [Alfa](../alpha/README.md)
 | Mascarar dados pessoais também na entrada da API | Só no guardrail do grafo | O LangGraph grava a entrada antes do primeiro node. O CPF saía da conversa, mas ficava no banco. |
 | Pôr o dono dentro do identificador da conversa | Conferir o dono em cada rota | Esquecer a conferência em uma rota abriria a conversa de outro. |
 | `STABLE_API_KEY` sem valor padrão | Manter `dev-key` | Uma cópia publicada sem trocar o valor gastaria a chave do dono. |
+| Dividir um projeto do Supabase com outro case, com um usuário que só alcança o schema `suporte` | Um projeto só para este case | O plano grátis permite dois projetos ativos, e Igor já usa os dois. O usuário restrito impede que um case leia o banco do outro |
 | Índice das políticas em memória para o visitante | pgvector no Supabase | São poucos trechos, iguais para todos. Dispensa uma extensão, duas tabelas e uma chave de Igor no servidor. O pgvector segue no caminho com `X-API-Key`. |
 | Tabelas em um arquivo SQL, rodado por uma pessoa | O serviço criar as tabelas ao abrir | Igor vê o que será criado antes de criar. |
 | Tirar o Chroma do Beta | Esperar a correção | `chromadb` 1.5.9 e `orjson` 3.13.0, os mais novos, têm falhas críticas sem correção. O índice do LangChain em arquivo faz o mesmo para estes textos e remove 36 pacotes. |
