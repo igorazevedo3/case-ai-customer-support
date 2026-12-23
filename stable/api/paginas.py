@@ -149,7 +149,7 @@ def demo() -> str:
       <label for="mensagem">Mensagem do cliente</label>
       <textarea id="mensagem" rows="2" maxlength="4000" placeholder="Pergunte sobre um pedido (1001 a 1005), troca, reembolso, pagamento ou garantia" aria-describedby="aviso-mensagem"></textarea>
       <div class="acoes"><button class="botao" id="enviar">Enviar</button><button type="button" class="simples" id="nova" hidden>Nova conversa</button></div>
-      <p id="aviso-mensagem" class="nota">A mensagem vai para a OpenAI. Não escreva dados pessoais. A conversa fica guardada por 24 horas, e só você a vê.</p>
+      <p id="aviso-mensagem" class="nota">A mensagem vai para a OpenAI. Não escreva dados pessoais. A conversa é apagada depois de 24 horas. Outros visitantes não a veem, mas quem hospeda a demo tem acesso ao banco.</p>
     </form>
   </section>
 </main>

@@ -63,7 +63,7 @@ PT = {
                "Escolher uma situação"),
     "chave": ("Com a sua chave da OpenAI",
               "Converse ao vivo. Custa menos de US$ 0,001 por mensagem típica, na sua conta. A chave não é gravada, e "
-              "ninguém mais vê a sua conversa.",
+              "outro visitante não vê a sua conversa.",
               "Usar a minha chave"),
     "maquina": ("Na sua máquina",
                 "Clone o projeto e rode com três comandos. O guia também diz como trocar os pedidos e as políticas.",
@@ -131,7 +131,7 @@ EN = {
                "Choose a situation"),
     "chave": ("With your OpenAI key",
               "Chat live. It costs less than US$0.001 per typical message, on your account. The key is not stored, and "
-              "nobody else sees your conversation.",
+              "other visitors cannot see your conversation.",
               "Use my key"),
     "maquina": ("On your machine",
                 "Clone the project and run it with three commands. The guide also says how to replace the orders and "

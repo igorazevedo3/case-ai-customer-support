@@ -81,7 +81,7 @@ A conversa gravada não pede chave. Para conversar ao vivo, a demo usa a sua. Um
 
 - **Ela não é gravada.** A chave fica na memória da página e some ao recarregar. Ela passa pelo servidor a cada mensagem e não vai para o banco, o log nem o LangSmith. Há [testes](tests/stable/test_visitante.py) para isso.
 - **Ela nunca é trocada.** Uma conversa que começa com a sua chave só usa a sua chave. Se ela falhar, nenhuma outra entra no lugar.
-- **Ninguém mais vê a sua conversa.** Cada visita só alcança as próprias conversas e os próprios chamados, apagados depois de 24 horas.
+- **Outro visitante não vê a sua conversa.** Cada visita só alcança as próprias conversas e os próprios chamados, apagados depois de 24 horas. Quem hospeda a demo tem acesso ao banco.
 - **Crie uma chave só para isso,** com [validade curta e limite de gasto](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), e revogue no fim. Se preferir não enviar uma chave ao servidor de outra pessoa, rode o projeto na sua máquina.
 
 As mensagens vão para a OpenAI. Não escreva dados pessoais.

@@ -91,7 +91,7 @@ The recorded conversation needs no key. To chat live, the demo uses your key. A 
 
 - **It is not stored.** The key stays in the memory of the page and is gone when you reload it. It passes through the server on each message and does not go to the database, the log or LangSmith. There are [tests](tests/stable/test_visitante.py) for this.
 - **It is never swapped.** A conversation that starts with your key only uses your key. If it fails, no other key takes its place.
-- **Nobody else sees your conversation.** Each visit only reaches its own conversations and tickets, and they are deleted after 24 hours.
+- **Other visitors cannot see your conversation.** Each visit only reaches its own conversations and tickets, and they are deleted after 24 hours. Whoever hosts the demo has access to the database.
 - **Create a key just for this,** with a [short expiry and a spending limit](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety), and revoke it afterwards. If you would rather not send a key to someone else's server, run the project on your machine.
 
 The messages go to OpenAI. Do not write personal data.
