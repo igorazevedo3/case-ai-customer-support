@@ -22,7 +22,11 @@ As decisões dos três estágios estão nos README de [Alfa](../alpha/README.md)
 - **A chave ficava no banco.** Antes da troca do erro, uma chave recusada aparecia na tabela `checkpoint_writes`, dentro da mensagem da OpenAI.
 - **O `/tickets` mostrava os chamados de todos.** Agora não existe consulta de chamado sem dono.
 
-## Não verificado antes da publicação
+## Publicação, em 23/12/2026
 
-- Uma chave real da OpenAI, o Supabase e a Vercel. Os testes usam uma OpenAI simulada e um Postgres local.
+- **No ar em [case-ai-customer-support.vercel.app](https://case-ai-customer-support.vercel.app/pt).** Igor testou a conversa com uma chave real, a aprovação do chamado e o isolamento em uma janela anônima.
+- **O primeiro deploy não conectava ao banco.** O `/health` dizia que estava tudo certo, porque só vê se as variáveis existem. Quem confirma a conexão é o `/manutencao`, e o `stable/conferir_banco.py` confere o endereço antes do deploy.
+
+## Ainda não verificado
+
 - O índice do Beta com embeddings reais. O teste usa vetores falsos.

@@ -1,6 +1,6 @@
 # AI Customer Support
 
-[![CI](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml/badge.svg)](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml) · [Read in English](README.md)
+[![CI](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml/badge.svg)](https://github.com/igorazevedo3/case-ai-customer-support/actions/workflows/ci.yml) · [Read in English](README.md) · **[Ver o case](https://case-ai-customer-support.vercel.app/pt)** · [Abrir a demo](https://case-ai-customer-support.vercel.app/demo)
 
 **Um agente de suporte ao cliente, construído três vezes (Alfa → Beta → Estável), para mostrar o que separa uma demo de LLM de um sistema que uma empresa consegue operar. Do Beta ao Estável, as respostas certas foram de 80% para 88% nos evals.**
 
@@ -12,9 +12,9 @@
 
 | Você quer | Comece por aqui |
 |---|---|
-| Entender o valor, sem código | A gravação abaixo, ou a página do case e a demo [na sua máquina](#rode-na-sua-máquina), sem chave |
-| Avaliar a engenharia | [Grafo dos agentes](stable/graph.py), [isolamento entre visitantes](stable/api/main.py), [testes](tests/stable/test_visitante.py), [notas e o que deu errado](stable/README.md) e [decisões](docs/decisoes.md) |
-| Conversar com o agente | A demo, com a [sua chave da OpenAI](#a-sua-chave-da-openai) |
+| Entender o valor, sem código | [Página do case](https://case-ai-customer-support.vercel.app/pt) e depois a [conversa gravada](https://case-ai-customer-support.vercel.app/demo?exemplo=reclamacao), sem chave |
+| Avaliar a engenharia | [Modo técnico](https://case-ai-customer-support.vercel.app/demo?exemplo=reclamacao&tecnico=1), [grafo dos agentes](stable/graph.py), [isolamento entre visitantes](stable/api/main.py), [testes](tests/stable/test_visitante.py), [notas e o que deu errado](stable/README.md) e [decisões](docs/decisoes.md) |
+| Conversar com o agente | [Demo ao vivo](https://case-ai-customer-support.vercel.app/demo?chave=1), com a [sua chave da OpenAI](#a-sua-chave-da-openai) |
 | Clonar e adaptar | [Rodar na sua máquina](#rode-na-sua-máquina), [usar a sua loja](#usar-a-sua-loja), [publicar a sua cópia](#publicar-a-sua-cópia) e [trocar a marca](#trocar-a-marca) |
 
 ![Demo do chat: consulta de pedido, dúvida respondida com a fonte da política e um chamado que espera a aprovação de uma pessoa](docs/demo.gif)
@@ -158,6 +158,10 @@ O [README do Estável](stable/README.md) traz os próximos passos de cada uma.
 ## Autoria e uso de IA
 
 Case idealizado e dirigido por [Igor Vaz](https://github.com/igorazevedo3). O código foi escrito em par com IA (Claude Code), e os commits trazem a linha `Co-Authored-By`. Cada estágio foi planejado em entrevistas sobre escopo, validado com testes e evals e revisado antes do seguinte. A loja ("Lojinha Pixel"), os pedidos e as políticas são fictícios.
+
+## Contribuir
+
+Forks e pull requests são bem-vindos: veja o [CONTRIBUTING.md](CONTRIBUTING.md#como-contribuir). Para avisar de um problema de segurança em particular, veja o [SECURITY.md](SECURITY.md#segurança).
 
 ## Licença
 
