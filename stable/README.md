@@ -34,7 +34,7 @@ API HTTP com streaming, chat web, Postgres/pgvector, guardrails, métricas de cu
 |---|---|---|---|
 | Agentes | 1 agente com todas as tools | Router + 3 especialistas (subgrafos) | Prompts curtos e focados; tools isoladas por agente (o de políticas não pode abrir ticket) |
 | Interface | CLI | API FastAPI com SSE + chat web | Integra com qualquer front, app ou outro sistema |
-| Dados | SQLite + Chroma (arquivos) | Postgres + pgvector (1 banco) | Concorrência, backup, um lugar só para operar |
+| Dados | SQLite + índice local (arquivos) | Postgres + pgvector (1 banco) | Concorrência, backup, um lugar só para operar |
 | Infra trocável | Acoplada | `Store` + `VectorStore` + `runtime.py` | Mesmo código em memória (dev/testes) e Postgres (prod) |
 | Guardrails | Só escopo (LLM) | + regex de PII e injection antes de qualquer LLM | Dado pessoal não chega ao modelo nem ao banco |
 | Observabilidade | Só LangSmith | + tokens, US$ e latência por turno (API + log JSON) | Custo por atendimento é métrica de produto |

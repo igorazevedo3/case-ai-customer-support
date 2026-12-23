@@ -26,6 +26,7 @@ def banco_isolado(tmp_path, monkeypatch):
     """Cada teste usa um banco SQLite novo em pasta temporária."""
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "loja.db")
+    monkeypatch.setattr(config, "INDEX_PATH", tmp_path / "politicas.json")
 
 
 class FakeTriage:

@@ -4,7 +4,7 @@
 """Configuração do Beta: modelos, caminhos e prompts.
 
 Diferença para o Alfa: agora há DOIS prompts (triagem e agente) e
-caminhos para os dados persistentes (SQLite e Chroma).
+caminhos para os dados persistentes (SQLite e índice vetorial).
 """
 
 import os
@@ -25,7 +25,7 @@ KNOWLEDGE_DIR = BETA_DIR / "knowledge"  # documentos fonte do RAG (versionados)
 DATA_DIR = Path(os.getenv("BETA_DATA_DIR", BETA_DIR / ".data"))
 DB_PATH = DATA_DIR / "loja.db"
 CHECKPOINT_PATH = DATA_DIR / "checkpoints.db"
-CHROMA_DIR = DATA_DIR / "chroma"
+INDEX_PATH = DATA_DIR / "politicas.json"
 
 # Orçamento de contexto (tokens aproximados) enviado ao LLM a cada chamada.
 # O histórico COMPLETO continua salvo no checkpointer; só o que vai para o
