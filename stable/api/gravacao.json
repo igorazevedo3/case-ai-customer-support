@@ -1,0 +1,37 @@
+{
+  "origem": "docs/demo.gif",
+  "gravado_em": "2026-12-18",
+  "nota": "Transcrição da sessão real gravada em docs/demo.gif. Textos, passos, tokens, custo e tempo são os que aparecem na tela.",
+  "turnos": [
+    {
+      "id": "pedido",
+      "cliente": "Qual o status do pedido 1002?",
+      "passos": "[router] intenção: pedido · [agent] → consultar_pedido · [tools] ✓ consultar_pedido",
+      "resposta": "O pedido 1002 está **em transporte**.",
+      "metricas": "887 tokens · US$ 0.00012 · 3.3s"
+    },
+    {
+      "id": "politica",
+      "cliente": "Como funciona o reembolso no Pix?",
+      "passos": "[router] intenção: politica · [agent] → buscar_politicas · [tools] ✓ buscar_politicas",
+      "resposta": "No pagamento via Pix, o reembolso é devolvido à mesma chave Pix usada no pagamento. [reembolso.md]",
+      "metricas": "1395 tokens · US$ 0.00018 · 3.1s"
+    },
+    {
+      "id": "reclamacao",
+      "cliente": "Meu pedido 1004 está atrasado e preciso dele urgente",
+      "passos": "[router] intenção: reclamacao · [agent] → consultar_pedido · [tools] ✓ consultar_pedido · [agent] → abrir_ticket",
+      "proposta": {
+        "pedido_id": "1004",
+        "motivo": "Pedido atrasado; cliente informa que precisa receber com urgência. Solicita verificação e orientação sobre a entrega."
+      },
+      "metricas": "2274 tokens · US$ 0.00030 · 3.5s",
+      "decisao": {
+        "motivo": "Atraso de 8 dias - prioridade alta",
+        "passos": "[aprovacao] → abrir_ticket · [tools] ✓ abrir_ticket",
+        "resposta": "O pedido 1004 está atrasado. Abri o chamado **TCK-0002** para a equipe verificar a entrega com urgência. O prazo de resposta informado é de até 24 horas.",
+        "metricas": "947 tokens · US$ 0.00011 · 1.2s"
+      }
+    }
+  ]
+}

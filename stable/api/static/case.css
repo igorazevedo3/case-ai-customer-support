@@ -1,0 +1,322 @@
+/* A apresentação do case. Usa as cores e as fontes definidas em base.css. */
+.topo nav {
+  display: flex;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.topo nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.topo nav a:hover {
+  color: var(--azul);
+  text-decoration: underline;
+}
+
+main {
+  padding: 0;
+}
+
+section {
+  scroll-margin-top: var(--topo);
+}
+
+.faixa {
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 3vw, 2rem);
+}
+
+.faixa > div {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.faixa.clara {
+  background: var(--fundo);
+}
+
+.faixa.escura {
+  background: var(--escuro);
+  color: #cbd5e6;
+}
+
+.escura h1,
+.escura h2,
+.escura strong,
+.escura .assinatura {
+  color: #fff;
+}
+
+.escura :focus-visible {
+  outline-color: var(--destaque);
+}
+
+h2 {
+  max-width: 26em;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+h3 {
+  font-family: var(--titulo);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.apoio {
+  color: var(--apoio);
+  font-size: 0.9375rem;
+}
+
+.escura .apoio {
+  color: #a9b7cf;
+}
+
+/* Abertura */
+
+.heroi {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.heroi > * {
+  min-width: 0;
+}
+
+.etiqueta {
+  margin-bottom: 1rem;
+  color: var(--destaque);
+  font-weight: 600;
+}
+
+.heroi h1 {
+  font-size: clamp(2.25rem, 5.6vw, 3.75rem);
+  font-weight: 800;
+}
+
+.heroi h1 span {
+  color: var(--destaque);
+}
+
+.chamada {
+  max-width: 34em;
+  margin: 1.25rem 0 1.75rem;
+  font-size: 1.1875rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* A decisão da pessoa, tirada da conversa gravada. */
+.prova {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 1rem;
+  background: var(--tinta);
+}
+
+.prova h2 {
+  font-size: 1.25rem;
+}
+
+.prova dt {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.prova dd {
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.625rem;
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.prova dd:last-of-type {
+  background: var(--realce);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.prova .apoio {
+  margin-top: 1rem;
+}
+
+/* Blocos */
+
+.par {
+  display: grid;
+  gap: 2rem;
+}
+
+.par h2 + p {
+  max-width: 34em;
+  margin-top: 0.75rem;
+  color: var(--apoio);
+  font-size: 1.125rem;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.5rem 2rem;
+  margin: 2rem 0;
+}
+
+.numeros > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 3px solid var(--azul);
+}
+
+.numeros dd {
+  font-family: var(--titulo);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.numeros dt {
+  color: var(--apoio);
+}
+
+.ressalva {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 48rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--realce);
+}
+
+.ressalva a,
+.cartoes li a,
+.formas a {
+  color: var(--azul);
+  font-weight: 600;
+}
+
+.ressalva a {
+  width: fit-content;
+}
+
+.cartoes {
+  margin-top: 1.5rem;
+}
+
+.cartoes > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--linha);
+  border-radius: 1rem;
+}
+
+.cartoes ol,
+.cartoes ul {
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.cartoes ol {
+  list-style: decimal;
+}
+
+.cartoes ul {
+  list-style: disc;
+}
+
+.cartoes .botao {
+  margin-top: auto;
+}
+
+.cartoes li {
+  padding: 0.25rem 0;
+}
+
+.formas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.formas li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.formas p {
+  flex: 1;
+  color: var(--apoio);
+}
+
+.formas a {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 2.75rem;
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  font-size: 0.9375rem;
+}
+
+.assinatura {
+  margin-bottom: 0.25rem;
+  font-family: var(--titulo);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.rodape nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (min-width: 56rem) {
+  .heroi {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .par {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 44rem) {
+  .topo nav {
+    display: none;
+  }
+}
