@@ -18,6 +18,7 @@ from langgraph.types import Command
 
 from stable.config import EMBEDDING_DIM
 from stable.runtime import postgres_runtime
+from stable.store import SERVICO
 
 from .conftest import FakeAgent, FakeTriage, tool_call
 
@@ -58,7 +59,7 @@ def test_aprovacao_sobrevive_a_reinicio_do_servico():
     pedido_call = tool_call("abrir_ticket", {"pedido_id": "1004", "motivo": "atraso pg"})
 
     with _runtime("reclamacao", reclamacoes=FakeAgent(pedido_call)) as rt:
-        antes = len(rt.store.listar_tickets())
+        antes = len(rt.store.listar_tickets(SERVICO))
         rt.graph.invoke({"messages": [{"role": "user", "content": "1004 atrasou"}]}, thread)
         assert rt.graph.get_state(thread).interrupts
 
@@ -67,5 +68,5 @@ def test_aprovacao_sobrevive_a_reinicio_do_servico():
         assert rt.graph.get_state(thread).interrupts, "a pausa deveria estar salva no Postgres"
         out = rt.graph.invoke(Command(resume={"decisao": "aprovar"}), thread)
         assert out["messages"][-1].content == "Ticket aberto."
-        tickets = rt.store.listar_tickets()
+        tickets = rt.store.listar_tickets(SERVICO)
         assert len(tickets) == antes + 1 and tickets[-1]["motivo"] == "atraso pg"

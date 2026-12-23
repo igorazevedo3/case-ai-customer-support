@@ -9,6 +9,7 @@ o mesmo código roda no seu terminal, no CI e num container.
 
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
@@ -20,11 +21,36 @@ EMBEDDING_DIM = 1536  # dimensão do text-embedding-3-small
 
 # "memory": tudo em RAM (dev/testes, sem infraestrutura).
 # "postgres": pedidos, tickets, embeddings (pgvector) e checkpoints no Postgres.
-BACKEND = os.getenv("STABLE_BACKEND", "memory")
+# Na Vercel, a memória não é compartilhada entre as cópias da função: lá vale o Postgres.
+NA_VERCEL = bool(os.getenv("VERCEL"))
+BACKEND = os.getenv("STABLE_BACKEND") or ("postgres" if NA_VERCEL and os.getenv("DATABASE_URL") else "memory")
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://lojinha:lojinha@localhost:5432/lojinha")
 
-# Autenticação simples da API. Em produção, troque por um segredo forte.
-API_KEY = os.getenv("STABLE_API_KEY", "dev-key")
+# Quem apresenta esta chave (X-API-Key) usa a OPENAI_API_KEY do servidor, na conta do dono.
+# Sem valor padrão, de propósito: sem ela, só entra quem traz a própria chave da OpenAI.
+API_KEY = os.getenv("STABLE_API_KEY", "")
+
+# Demo pública: cada visitante usa a própria chave e só vê o que é seu.
+SEGREDO = os.getenv("SEGREDO_DEMO", "")  # assina o cookie da visita
+VALIDADE_HORAS = 24
+LIMITES_ATIVOS = os.getenv("LIMITES_DEMO", "1" if NA_VERCEL else "0") != "0"
+CONVERSAS_POR_PESSOA = 20
+CONVERSAS_POR_DIA = 300
+MENSAGENS_POR_CONVERSA = 30
+
+
+def problema_para_publicar() -> str | None:
+    """O que falta para o uso ao vivo na Vercel. A página do case e a gravação abrem sem nada disso."""
+    if not NA_VERCEL:
+        return None
+    if BACKEND != "postgres":
+        return "DATABASE_URL não foi definida"
+    if len(SEGREDO) < 32:
+        return "SEGREDO_DEMO precisa ter pelo menos 32 caracteres"
+    partes = urlsplit(DATABASE_URL)
+    if (partes.hostname or "").endswith("pooler.supabase.com") and partes.port == 6543:
+        return "DATABASE_URL usa o Transaction pooler (6543), que ignora o schema. Use o Session pooler (5432)"
+    return None
 
 # Reuso: a base de conhecimento é a mesma do Beta.
 KNOWLEDGE_DIR = Path(__file__).parent.parent / "beta" / "knowledge"
