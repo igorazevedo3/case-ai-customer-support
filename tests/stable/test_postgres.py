@@ -11,11 +11,13 @@ pulados, a menos que exista um banco:
 import os
 import uuid
 
+import psycopg
 import pytest
 from langchain_core.embeddings import DeterministicFakeEmbedding
 from langchain_core.messages import AIMessage
 from langgraph.types import Command
 
+from stable import config
 from stable.config import EMBEDDING_DIM
 from stable.runtime import postgres_runtime
 from stable.store import SERVICO
@@ -70,3 +72,26 @@ def test_aprovacao_sobrevive_a_reinicio_do_servico():
         assert out["messages"][-1].content == "Ticket aberto."
         tickets = rt.store.listar_tickets(SERVICO)
         assert len(tickets) == antes + 1 and tickets[-1]["motivo"] == "atraso pg"
+
+
+def test_usuario_da_demo_atende_uma_visita_e_so_alcanca_o_suporte(monkeypatch, banco_dividido):
+    monkeypatch.setattr(config, "NA_VERCEL", True)  # publicado, o serviço não cria tabela
+    dono = f"visita-{uuid.uuid4()}"
+    thread = {"configurable": {"thread_id": f"{dono}:1"}}
+    chamada = FakeAgent(tool_call("abrir_ticket", {"pedido_id": "1004", "motivo": "atraso"}), AIMessage("Aberto."))
+    with postgres_runtime(
+        banco_dividido, embeddings=EMB, router_model=FakeTriage("reclamacao"),
+        agent_models={"pedidos": FakeAgent(), "politicas": FakeAgent(), "reclamacoes": chamada},
+    ) as rt:
+        rt.store.registrar_conversa(f"{dono}:1", dono, "ip")
+        grafo = rt.grafo(dono, "sk-teste-0123456789abcdef")
+        grafo.invoke({"messages": [{"role": "user", "content": "1004 atrasou"}]}, thread)
+        grafo.invoke(Command(resume={"decisao": "aprovar"}), thread)
+        assert [t["motivo"] for t in rt.store.listar_tickets(dono)] == ["atraso"]
+        rt.limpar()
+        rt.checkpointer.delete_thread(f"{dono}:1")
+        rt.store.apagar_conversa(f"{dono}:1")
+        for proibido in ("select * from outro_sistema.segredos", "create table suporte.nova (x int)",
+                         "update suporte.pedidos set valor = 0"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege), psycopg.connect(banco_dividido) as conn:
+                conn.execute(proibido)

@@ -133,7 +133,7 @@ uv run python -m stable.evals.run_evals     # evals in LangSmith (a few cents)
 
 ## Publish your copy
 
-The project is ready for Vercel and Supabase. Follow part 3 of [.env.example](.env.example): one SQL file to paste, [stable/schema.sql](stable/schema.sql), and two variables. Without them, the case page and the recorded conversation work, and live chat stays off.
+The project is ready for Vercel and Supabase. Follow part 3 of [.env.example](.env.example): two SQL files to paste, [stable/schema.sql](stable/schema.sql) and [stable/usuario.sql](stable/usuario.sql), and two variables. It can share a Supabase project you already use. Without them, the case page and the recorded conversation work, and live chat stays off.
 
 ## Change the branding
 

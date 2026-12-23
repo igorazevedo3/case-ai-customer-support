@@ -123,7 +123,7 @@ uv run python -m stable.evals.run_evals     # evals no LangSmith (alguns centavo
 
 ## Publicar a sua cópia
 
-O projeto está pronto para Vercel e Supabase. Siga a parte 3 do [.env.example](.env.example): um arquivo SQL para colar, o [stable/schema.sql](stable/schema.sql), e duas variáveis. Sem elas, a página do case e a conversa gravada funcionam, e a conversa ao vivo fica desligada.
+O projeto está pronto para Vercel e Supabase. Siga a parte 3 do [.env.example](.env.example): dois arquivos SQL para colar, o [stable/schema.sql](stable/schema.sql) e o [stable/usuario.sql](stable/usuario.sql), e duas variáveis. Ele pode dividir um projeto do Supabase que você já usa. Sem elas, a página do case e a conversa gravada funcionam, e a conversa ao vivo fica desligada.
 
 ## Trocar a marca
 
